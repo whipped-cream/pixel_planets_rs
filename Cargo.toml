@@ -10,11 +10,11 @@ keywords = ["shader", "bevy", "wgsl", "wesl", "planet"]
 categories = ["game-development"]
 
 [dependencies]
-bevy = { version = "0.20", features = ["2d"] }
+bevy = { version = "0.20", features = ["2d"], default-features = false }
 rand = { version = "0.10", default-features = false } # We don't wanna require any specific rng. Just using this for the trait
 
 [dev-dependencies]
-bevy = { version = "0.20", features = ["2d", "ui"] }
+bevy = { version = "0.20", features = ["2d", "ui"], default-features = false }
 bevy_egui = "0.43"
 rand = "0.10"
 bevy_rand = { version = "0.16", features = ["wyrand"] }
