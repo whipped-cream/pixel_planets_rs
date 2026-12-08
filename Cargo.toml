@@ -4,7 +4,6 @@ version = "0.2.0"
 edition = "2024"
 license-file = "LICENSE"
 description = "A Bevy/Rust port of the amazing PixelPlanets Godot project by Deep-Fold"
-homepage = "https://github.com/whipped-cream/pixel_planets_rs"
 repository = "https://github.com/whipped-cream/pixel_planets_rs"
 readme = "README.md"
 keywords = ["shader", "bevy", "wgsl", "wesl", "planet"]
@@ -18,7 +17,7 @@ rand = { version = "0.10", default-features = false } # We don't wanna require a
 bevy = { version = "0.20", features = ["2d", "ui"] }
 bevy_egui = "0.43"
 rand = "0.10"
-bevy_rand = { version = "0.16.0", features = ["wyrand"] }
+bevy_rand = { version = "0.16", features = ["wyrand"] }
 
 [features]
 dynamic = []
