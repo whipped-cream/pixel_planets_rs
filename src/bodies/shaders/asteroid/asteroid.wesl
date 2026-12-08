@@ -1,7 +1,7 @@
 import bevy_sprite_render::mesh2d::view_bindings::globals;
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-import super::super::planet_common::{noise, fbm, rotate, dither, pixelize, circle_noise};
+import pixel_planets_rs::bodies::shaders::planet_common::{noise, fbm, rotate, dither, pixelize, circle_noise};
 
 
 struct Params {

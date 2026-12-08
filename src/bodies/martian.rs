@@ -139,7 +139,7 @@ struct MartianUniform {
     octaves: u32
 }
 impl Material2d for Martian {
-    fn fragment_shader() -> ShaderRef { "shaders/dryterran/dryterran.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/dryterran/dryterran.wesl".into() }
 }
 impl From<&MartianParams> for Martian {
     fn from(value: &MartianParams) -> Self {

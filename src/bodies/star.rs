@@ -261,7 +261,7 @@ struct BodyUniform {
     tiles: u32
 }
 impl Material2d for Body {
-    fn fragment_shader() -> ShaderRef { "shaders/star/body.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/star/body.wesl".into() }
 }
 impl From<&StarParams> for Body {
     fn from(value: &StarParams) -> Self {
@@ -300,7 +300,7 @@ struct BlobUniform {
     octaves: u32,
 }
 impl Material2d for Blobs {
-    fn fragment_shader() -> ShaderRef { "shaders/star/blobs.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/star/blobs.wesl".into() }
 }
 impl From<&StarParams> for Blobs {
     fn from(value: &StarParams) -> Self {
@@ -342,7 +342,7 @@ struct FlareUniform {
     octaves: u32,
 }
 impl Material2d for Flares {
-    fn fragment_shader() -> ShaderRef { "shaders/star/flares.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/star/flares.wesl".into() }
 }
 impl From<&StarParams> for Flares {
     fn from(value: &StarParams) -> Self {

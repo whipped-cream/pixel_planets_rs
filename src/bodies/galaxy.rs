@@ -148,7 +148,7 @@ struct Galaxy {
     params: GalaxyUniform
 }
 impl Material2d for Galaxy {
-    fn fragment_shader() -> ShaderRef { "shaders/galaxy/galaxy.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/galaxy/galaxy.wesl".into() }
 }
 impl From<&GalaxyParams> for Galaxy {
     fn from(value: &GalaxyParams) -> Self {

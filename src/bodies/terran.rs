@@ -239,7 +239,7 @@ struct LandUniform {
 }
 impl Material2d for Land {
     fn fragment_shader() -> ShaderRef {
-        "shaders/rivers/rivers.wesl".into()
+        "embedded://pixel_planets_rs/bodies/shaders/rivers/rivers.wesl".into()
     }
 }
 impl From<&TerranParams> for Land {

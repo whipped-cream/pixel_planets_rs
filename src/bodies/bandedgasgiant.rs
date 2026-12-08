@@ -260,7 +260,7 @@ struct BaseUniform {
     octaves: u32
 }
 impl Material2d for Base {
-    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/base.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/gasplanet/base.wesl".into() }
 }
 impl From<&BandedGasGiantParams> for Base {
     fn from(value: &BandedGasGiantParams) -> Self {
@@ -312,7 +312,7 @@ struct RingUniform {
     octaves: u32
 }
 impl Material2d for Ring {
-    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/ring.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/gasplanet/ring.wesl".into() }
 }
 impl From<&BandedGasGiantParams> for Ring {
     fn from(value: &BandedGasGiantParams) -> Self {

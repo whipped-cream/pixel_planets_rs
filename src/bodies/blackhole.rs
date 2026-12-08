@@ -192,7 +192,7 @@ struct ShadowUniform {
     light_width: f32,
 }
 impl Material2d for Shadow {
-    fn fragment_shader() -> ShaderRef { "shaders/blackhole/shadow.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/blackhole/shadow.wesl".into() }
 }
 impl From<&BlackHoleParams> for Shadow {
     fn from(value: &BlackHoleParams) -> Self {
@@ -228,7 +228,7 @@ struct AccretionDiskUniform {
     octaves: u32,
 }
 impl Material2d for AccretionDisk {
-    fn fragment_shader() -> ShaderRef { "shaders/blackhole/accretiondisk.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/blackhole/accretiondisk.wesl".into() }
 }
 impl From<&BlackHoleParams> for AccretionDisk {
     fn from(value: &BlackHoleParams) -> Self {

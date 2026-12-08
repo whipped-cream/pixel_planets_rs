@@ -27,5 +27,5 @@ pub(crate) struct SurfaceUniform {
     pub(crate) octaves: u32
 }
 impl Material2d for Surface {
-    fn fragment_shader() -> ShaderRef { "shaders/noatmosphere/surface.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/noatmosphere/surface.wesl".into() }
 }

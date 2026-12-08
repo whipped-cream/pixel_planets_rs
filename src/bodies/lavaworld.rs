@@ -305,7 +305,7 @@ pub(crate) struct LavaRivers {
     params: RiversUniform
 }
 impl Material2d for LavaRivers {
-    fn fragment_shader() -> ShaderRef { "shaders/lavaworld/rivers.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/lavaworld/rivers.wesl".into() }
 }
 impl From<&LavaWorldParams> for LavaRivers {
     fn from(value: &LavaWorldParams) -> Self {

@@ -282,7 +282,7 @@ struct LandmassUniform {
     octaves: u32,
 }
 impl Material2d for Landmass {
-    fn fragment_shader() -> ShaderRef { "shaders/landmasses/landmass.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/landmasses/landmass.wesl".into() }
 }
 impl From<&IslandsParams> for Landmass {
     fn from(value: &IslandsParams) -> Self {

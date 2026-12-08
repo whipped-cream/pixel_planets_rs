@@ -138,7 +138,7 @@ struct Asteroid {
     params: AsteroidUniform
 }
 impl Material2d for Asteroid {
-    fn fragment_shader() -> ShaderRef { "shaders/asteroid/asteroid.wesl".into() }
+    fn fragment_shader() -> ShaderRef { "embedded://pixel_planets_rs/bodies/shaders/asteroid/asteroid.wesl".into() }
 }
 impl From<&AsteroidParams> for Asteroid {
     fn from(value: &AsteroidParams) -> Self {
