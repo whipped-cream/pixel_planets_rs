@@ -16,7 +16,7 @@ does not need to worry about (or even know about) the different resources used t
 
 - Name changes that I may revert even though I like my names better
 - The original uses `dith || !should_dither` in various places. I assumed that this was incorrect and have changed it to `dith && should_dither`
-- Shaders have been ported from GDShader to WGSL. This required various changes like data being packed into a single uniform. A lot of the shader code has been refactored to use the lovely (if infuriating) `naga_oil` import capabilities
+- Shaders have been ported from GDShader to WESL. This required various changes like data being packed into a single uniform. Code is duplicated less by using WESL import capabilities
 
 ## Isn't there already a PixelPlanets Rust/Bevy port
 I think there is but it didn't work for me on Bevy 0.18. 
