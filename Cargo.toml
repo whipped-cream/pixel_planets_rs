@@ -1,6 +1,6 @@
 [package]
 name = "pixel_planets_rs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
@@ -10,7 +10,6 @@ rand = { version = "0.10", default-features = false } # We don't wanna require a
 [dev-dependencies]
 bevy = { version = "0.20", features = ["2d", "ui"] }
 bevy_egui = "0.43"
-#egui = "0.38"
 rand = "0.10"
 bevy_rand = { version = "0.16.0", features = ["wyrand"] }
 
