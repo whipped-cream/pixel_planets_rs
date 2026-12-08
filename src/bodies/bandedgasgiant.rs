@@ -181,7 +181,7 @@ struct BandedGasGiantHandles {
 }
 
 fn on_banded_gas_giant_added(
-    trigger: On<Add, BandedGasGiantParams>,
+    trigger: On<Add<BandedGasGiantParams>>,
     query: Query<&BandedGasGiantParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut base_layer_materials: ResMut<Assets<Base>>,
@@ -192,8 +192,9 @@ fn on_banded_gas_giant_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let base_mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
-    let ring_mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0 * params.ring_size_multiplier)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0;
+    let base_mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
+    let ring_mesh = Mesh2d(meshes.add(Rectangle::new(pixels * params.ring_size_multiplier, pixels * params.ring_size_multiplier)));
     let base = MeshMaterial2d(base_layer_materials.add(Base::from(params)));
     let ring = MeshMaterial2d(ring_materials.add(Ring::from(params)));
 
@@ -259,7 +260,7 @@ struct BaseUniform {
     octaves: u32
 }
 impl Material2d for Base {
-    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/base.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/base.wesl".into() }
 }
 impl From<&BandedGasGiantParams> for Base {
     fn from(value: &BandedGasGiantParams) -> Self {
@@ -311,7 +312,7 @@ struct RingUniform {
     octaves: u32
 }
 impl Material2d for Ring {
-    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/ring.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/gasplanet/ring.wesl".into() }
 }
 impl From<&BandedGasGiantParams> for Ring {
     fn from(value: &BandedGasGiantParams) -> Self {

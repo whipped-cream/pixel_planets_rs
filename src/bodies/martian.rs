@@ -71,7 +71,7 @@ impl Random for MartianParams {
 
 // Observers
 fn on_martian_added(
-    trigger: On<Add, MartianParams>,
+    trigger: On<Add<MartianParams>>,
     query: Query<&MartianParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<Martian>>,
@@ -82,8 +82,8 @@ fn on_martian_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    // TODO: Can we do this without manually maintaining meshes
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let martian = MeshMaterial2d(materials.add(Martian::from(params)));
 
     #[cfg(feature = "dynamic")]
@@ -139,7 +139,7 @@ struct MartianUniform {
     octaves: u32
 }
 impl Material2d for Martian {
-    fn fragment_shader() -> ShaderRef { "shaders/dryterran/dryterran.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/dryterran/dryterran.wesl".into() }
 }
 impl From<&MartianParams> for Martian {
     fn from(value: &MartianParams) -> Self {

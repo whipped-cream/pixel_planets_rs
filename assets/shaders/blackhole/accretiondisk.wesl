@@ -1,11 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, tiled_rand, fbm, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise}
+import super::super::planet_common::{tiled_fbm, spherify, rotate, dither, pixelize, compute_circle_mask, tiled_circle_noise};
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.;
 
 struct Params {
     pixels: f32,
@@ -22,11 +20,11 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
-    let pixel_uv = pixelize(in.uv, u_params.pixels) - 0.009; // The accretion disk needs to be offset slightly to sit on top of the black hole for some reason. This was just found empirically
+    let pixel_uv = pixelize(in.uv, u_params.pixels); // The accretion disk needs to be offset slightly to sit on top of the black hole for some reason. This was just found empirically
 
     // ? The source swaps the pixel and real uv here for some reason. Mistake maybe?
     let dith = dither(pixel_uv, in.uv, u_params.pixels);
@@ -85,7 +83,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let uv_center_rotated = rotate(uv_center + vec2f(0., 0.5), globals.time * u_params.time_speed * 3.);
 
     // some noise
-    disk *= pow(fbm(uv_center_rotated * u_params.size, u_params.octaves, u_params.seed), 0.5);
+    disk *= pow(tiled_fbm(uv_center_rotated * u_params.size, u_params.octaves, u_params.seed, u_params.size, MULTIPLE), 0.5);
 
     // apply dithering
     if (dith && u_params.should_dither == 1) {

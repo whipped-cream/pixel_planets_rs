@@ -27,5 +27,5 @@ pub(crate) struct PlanetUnderUniform {
     pub(crate) octaves: u32
 }
 impl Material2d for PlanetUnder {
-    fn fragment_shader() -> ShaderRef { "shaders/landmasses/planetunder.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/landmasses/planetunder.wesl".into() }
 }

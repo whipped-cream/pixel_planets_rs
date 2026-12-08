@@ -177,7 +177,7 @@ struct StarHandles {
 }
 
 fn on_star_added(
-    trigger: On<Add, StarParams>,
+    trigger: On<Add<StarParams>>,
     query: Query<&StarParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut body_materials: ResMut<Assets<Body>>,
@@ -189,8 +189,9 @@ fn on_star_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
-    let outer_mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0 * params.outer_size_multiplier)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
+    let outer_mesh = Mesh2d(meshes.add(Rectangle::new(pixels * params.outer_size_multiplier, pixels * params.outer_size_multiplier)));
     let body = MeshMaterial2d(body_materials.add(Body::from(params)));
     let blobs = MeshMaterial2d(blob_materials.add(Blobs::from(params)));
     let flares = MeshMaterial2d(flare_materials.add(Flares::from(params)));
@@ -260,7 +261,7 @@ struct BodyUniform {
     tiles: u32
 }
 impl Material2d for Body {
-    fn fragment_shader() -> ShaderRef { "shaders/star/body.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/star/body.wesl".into() }
 }
 impl From<&StarParams> for Body {
     fn from(value: &StarParams) -> Self {
@@ -299,7 +300,7 @@ struct BlobUniform {
     octaves: u32,
 }
 impl Material2d for Blobs {
-    fn fragment_shader() -> ShaderRef { "shaders/star/blobs.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/star/blobs.wesl".into() }
 }
 impl From<&StarParams> for Blobs {
     fn from(value: &StarParams) -> Self {
@@ -341,7 +342,7 @@ struct FlareUniform {
     octaves: u32,
 }
 impl Material2d for Flares {
-    fn fragment_shader() -> ShaderRef { "shaders/star/flares.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/star/flares.wesl".into() }
 }
 impl From<&StarParams> for Flares {
     fn from(value: &StarParams) -> Self {

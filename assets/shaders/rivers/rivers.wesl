@@ -1,12 +1,10 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{pixelize, rand, tiled_rand, spherify, fbm, rotate, dither, compute_circle_mask}
+import super::super::planet_common::{pixelize, spherify, tiled_fbm, rotate, dither, compute_circle_mask};
 
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.0;
 
 struct Params {
     pixels: f32,
@@ -25,10 +23,12 @@ struct Params {
 }
 
 // Uniforms
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    let size = round(u_params.size);
+
     // pixelize uv
     let pixel_uv = pixelize(in.uv, u_params.pixels);
 
@@ -37,7 +37,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let a = compute_circle_mask(pixel_uv);
 
     if (a == 0.0) {
-        return vec4(0.);
+        discard;
     }
 
     // map to sphere
@@ -48,15 +48,15 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let rotated_uv = rotate(sphere_uv, u_params.rotation);
 
     // some scrolling noise for landmasses
-    let base_fbm_uv = rotated_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0.);
+    let base_fbm_uv = rotated_uv * size + vec2f(globals.time * u_params.time_speed, 0.);
 
     // use multiple fbm's at different places so we can determine what color land gets
-    let fbm1 = fbm(base_fbm_uv, u_params.octaves, u_params.seed);
-    var fbm2 = fbm(base_fbm_uv - u_params.light_origin * fbm1, u_params.octaves, u_params.seed);
-    var fbm3 = fbm(base_fbm_uv - u_params.light_origin * 1.5 * fbm1, u_params.octaves, u_params.seed);
-    var fbm4 = fbm(base_fbm_uv - u_params.light_origin * 2.0 * fbm1, u_params.octaves, u_params.seed);
+    let fbm1 = tiled_fbm(base_fbm_uv, u_params.octaves, u_params.seed, size, MULTIPLE);
+    var fbm2 = tiled_fbm(base_fbm_uv - u_params.light_origin * fbm1, u_params.octaves, u_params.seed, size, MULTIPLE);
+    var fbm3 = tiled_fbm(base_fbm_uv - u_params.light_origin * 1.5 * fbm1, u_params.octaves, u_params.seed, size, MULTIPLE);
+    var fbm4 = tiled_fbm(base_fbm_uv - u_params.light_origin * 2.0 * fbm1, u_params.octaves, u_params.seed, size, MULTIPLE);
 
-    let river_fbm = step(u_params.river_cutoff, fbm(base_fbm_uv + fbm1 * 6.0, u_params.octaves, u_params.seed));
+    let river_fbm = step(u_params.river_cutoff, tiled_fbm(base_fbm_uv + fbm1 * 6.0, u_params.octaves, u_params.seed, size, MULTIPLE));
 
     // size of edge in which colors should be dithered
     let dither_border = (1.0 / u_params.pixels) * u_params.dither_size;

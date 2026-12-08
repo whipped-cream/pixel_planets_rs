@@ -81,7 +81,7 @@ impl Random for GalaxyParams {
 }
 
 fn on_galaxy_added(
-    trigger: On<Add, GalaxyParams>,
+    trigger: On<Add<GalaxyParams>>,
     query: Query<&GalaxyParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<Galaxy>>,
@@ -91,8 +91,8 @@ fn on_galaxy_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    // TODO: Can we do this without manually maintaining meshes
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let galaxy = MeshMaterial2d(materials.add(Galaxy::from(params)));
 
     #[cfg(feature = "dynamic")]
@@ -148,7 +148,7 @@ struct Galaxy {
     params: GalaxyUniform
 }
 impl Material2d for Galaxy {
-    fn fragment_shader() -> ShaderRef { "shaders/galaxy/galaxy.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/galaxy/galaxy.wesl".into() }
 }
 impl From<&GalaxyParams> for Galaxy {
     fn from(value: &GalaxyParams) -> Self {

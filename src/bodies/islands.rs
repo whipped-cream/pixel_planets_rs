@@ -197,7 +197,7 @@ struct IslandsHandles {
 }
 
 fn on_islands_added(
-    trigger: On<Add, IslandsParams>,
+    trigger: On<Add<IslandsParams>>,
     query: Query<&IslandsParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut ocean_materials: ResMut<Assets<PlanetUnder>>,
@@ -206,10 +206,12 @@ fn on_islands_added(
     mut commands: Commands
 ) {
     info!("Islands planet added!");
+    info!("2");
 
     let params = query.get(trigger.entity).unwrap();
 
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let ocean = MeshMaterial2d(ocean_materials.add(PlanetUnder::from(params)));
     let landmass = MeshMaterial2d(landmass_materials.add(Landmass::from(params)));
     let cloud = MeshMaterial2d(cloud_materials.add(Clouds::from(params)));
@@ -280,7 +282,7 @@ struct LandmassUniform {
     octaves: u32,
 }
 impl Material2d for Landmass {
-    fn fragment_shader() -> ShaderRef { "shaders/landmasses/landmass.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/landmasses/landmass.wesl".into() }
 }
 impl From<&IslandsParams> for Landmass {
     fn from(value: &IslandsParams) -> Self {

@@ -23,5 +23,5 @@ pub(crate) struct CratersUniform {
     pub(crate) seed: f32,
 }
 impl Material2d for Craters {
-    fn fragment_shader() -> ShaderRef { "shaders/noatmosphere/craters.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/noatmosphere/craters.wesl".into() }
 }

@@ -132,7 +132,7 @@ struct StormyGasGiantHandles {
 }
 
 fn on_stormy_gas_giant_added(
-    trigger: On<Add, StormyGasGiantParams>,
+    trigger: On<Add<StormyGasGiantParams>>,
     query: Query<&StormyGasGiantParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<Clouds>>,
@@ -142,7 +142,8 @@ fn on_stormy_gas_giant_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let base_layer = MeshMaterial2d(materials.add(make_base_layer(params)));
     let storm_layer = MeshMaterial2d(materials.add(make_storm_layer(params)));
 

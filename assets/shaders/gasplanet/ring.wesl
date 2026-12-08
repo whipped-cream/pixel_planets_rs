@@ -1,13 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, tiled_rand, spherify, rotate, dither, pixelize, fbm, compute_circle_mask, circle_noise, posterize}
+import super::super::planet_common::{rotate, pixelize, tiled_fbm, posterize};
 
-
-
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.0;
 
 
 struct Params {
@@ -28,7 +24,7 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 @fragment
@@ -57,7 +53,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // rotate material in ring
     let rotated_center_uv = rotate(center_uv + vec2f(0.0, 0.5), globals.time * u_params.time_speed);
     // some noise
-    ring *= fbm(rotated_center_uv * u_params.size, u_params.octaves, u_params.seed);
+    ring *= tiled_fbm(rotated_center_uv * u_params.size, u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
 
     // apply some colors based on final value
     let posterized = min(floor((ring + pow(d_light, 2.0) * 2.0) * 4.0) / 4.0, 2.0);

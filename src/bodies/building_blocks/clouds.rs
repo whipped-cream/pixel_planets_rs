@@ -29,6 +29,6 @@ pub(crate) struct CloudsUniform {
 }
 impl Material2d for Clouds {
     fn fragment_shader() -> ShaderRef {
-        "shaders/landmasses/clouds.wgsl".into()
+        "shaders/landmasses/clouds.wesl".into()
     }
 }

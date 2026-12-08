@@ -1,11 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{tiled_rand, rand, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise, cloud_alpha}
+import super::super::planet_common::{spherify, rotate, dither, pixelize, compute_circle_mask, tiled_circle_noise};
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 1.);
-}
+const MULTIPLE = 1.0;
 
 struct Params {
     pixels: f32,
@@ -19,13 +17,13 @@ struct Params {
 }
 
 // Uniforms
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
-fn crater(uv: vec2<f32>, seed: f32, size: f32, time: f32, time_speed: f32) -> f32 {
+fn crater(uv: vec2<f32>, seed: f32, size: f32, time: f32, time_speed: f32, size: f32, multiple: f32) -> f32 {
     var c = 1.0;
     for (var i: u32 = 0; i < 2; i++) {
-        c *= circle_noise((uv * size) + f32(i) + 11. + vec2f(time * time_speed * 0.5, 0.0), seed);
+        c *= tiled_circle_noise((uv * size) + f32(i) + 11. + vec2f(time * time_speed * 0.5, 0.0), seed, size, multiple);
     }
     return 1. - c;
 }
@@ -43,8 +41,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let sphere_uv = spherify(rotated_uv);
 
-    let c1 = crater(sphere_uv, u_params.seed, u_params.size, globals.time, u_params.time_speed);
-    let c2 = crater(sphere_uv + (u_params.light_origin - 0.5) * 0.03, u_params.seed, u_params.size, globals.time, u_params.time_speed);
+    let c1 = crater(sphere_uv, u_params.seed, u_params.size, globals.time, u_params.time_speed, u_params.size, MULTIPLE);
+    let c2 = crater(sphere_uv + (u_params.light_origin - 0.5) * 0.03, u_params.seed, u_params.size, globals.time, u_params.time_speed, u_params.size, MULTIPLE);
     let crater_mask = step(0.5, c1);
 
     // now we can assign colors based on distance to light origin

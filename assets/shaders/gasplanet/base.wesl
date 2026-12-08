@@ -1,13 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, tiled_rand, spherify, rotate, dither, pixelize, fbm, compute_circle_mask, circle_noise, posterize}
+import super::super::planet_common::{spherify, rotate, dither, pixelize, tiled_fbm, compute_circle_mask, circle_noise, posterize};
 
-
-
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.0;
 
 
 struct Params {
@@ -32,7 +28,7 @@ struct Params {
 
 
 // Uniforms
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 fn turbulance(uv: vec2<f32>, size: f32, time: f32, time_speed: f32, seed: f32) -> f32 {
@@ -70,15 +66,15 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var sphere_uv = spherify(rotated_uv);
 
     // a band is just one dimensional noise
-    let band = fbm(vec2f(0.0, sphere_uv.y * u_params.size * u_params.bands), u_params.octaves, u_params.seed);
+    let band = tiled_fbm(vec2f(0.0, sphere_uv.y * u_params.size * u_params.bands), u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
 
     // turbulence value is circles on top of each other
     let turbulance_val = turbulance(sphere_uv, u_params.size, globals.time, u_params.time_speed, u_params.seed);
 
     // by layering multiple noise values & combining with turbulence and bands
     // we get some dynamic looking shape
-    let fbm1 = fbm(sphere_uv * u_params.size, u_params.octaves, u_params.seed);
-    var fbm2 = fbm(sphere_uv * vec2f(1.0, 2.0) * u_params.size + fbm1 + vec2f(-globals.time * u_params.time_speed, 0.0) + turbulance_val, u_params.octaves, u_params.seed);
+    let fbm1 = tiled_fbm(sphere_uv * u_params.size, u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
+    var fbm2 = tiled_fbm(sphere_uv * vec2f(1.0, 2.0) * u_params.size + fbm1 + vec2f(-globals.time * u_params.time_speed, 0.0) + turbulance_val, u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
 
     // all of this is just increasing some contrast & applying light
     fbm2 *= pow(band, 2.0) * 7.0;

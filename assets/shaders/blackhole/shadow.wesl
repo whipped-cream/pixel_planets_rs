@@ -1,7 +1,6 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, noise, fbm, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise}
+import super::super::planet_common::pixelize;
 
 
 struct Params {
@@ -11,7 +10,7 @@ struct Params {
     light_width: f32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 @fragment

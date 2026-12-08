@@ -1,7 +1,7 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, noise, fbm, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise}
+import super::super::planet_common::{noise, fbm, rotate, dither, pixelize, circle_noise};
 
 
 struct Params {
@@ -15,7 +15,7 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 fn crater(uv: vec2<f32>, seed: f32, size: f32) -> f32 {

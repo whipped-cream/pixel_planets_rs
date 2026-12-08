@@ -1,7 +1,7 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{tiled_rand, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise, cloud_alpha, posterize, mod_floor_vec2}
+import super::super::planet_common::{spherify, rotate, dither, pixelize, compute_circle_mask, posterize, mod_floor_vec2};
 
 struct Params {
     pixels: f32,
@@ -16,7 +16,7 @@ struct Params {
     tiles: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 fn hash2(p: vec2<f32>) -> vec2<f32> {
     let r = 523.0*sin(dot(p, vec2(53.3158, 43.6143)));

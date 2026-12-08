@@ -1,7 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{tiled_rand, fbm, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise, cloud_alpha, mod_floor_f32, mod_floor_vec2}
+import super::super::planet_common::{tiled_rand, tiled_fbm, rotate, dither, mod_floor_f32, mod_floor_vec2};
+
+const MULTIPLE = 1.0;
 
 struct Params {
     pixels: f32,
@@ -19,13 +21,9 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 1.);
-}
-
-fn circle(uv: vec2<f32>, circle_amount: f32, circle_scale: f32, seed: f32, size: f32) -> f32 {
+fn circle(uv: vec2<f32>, circle_amount: f32, circle_scale: f32, seed: f32, size: f32, multiple: f32) -> f32 {
     var circle_uv = uv;
 
     let invert = 1. / circle_amount;
@@ -36,10 +34,10 @@ fn circle(uv: vec2<f32>, circle_amount: f32, circle_scale: f32, seed: f32, size:
     let rand_co = floor(circle_uv * circle_amount) / circle_amount;
     circle_uv = mod_floor_vec2(uv, invert) * circle_amount;
 
-    var r = tiled_rand(rand_co, seed, size, 1.);
+    var r = tiled_rand(rand_co, seed, size, multiple);
     r = clamp(r, invert, 1. - invert);
     let circle = distance(circle_uv, vec2f(r));
-    return smoothstep(circle, circle + 0.5, invert * circle_scale * tiled_rand(rand_co * 1.5, seed, size, 1.));
+    return smoothstep(circle, circle + 0.5, invert * circle_scale * tiled_rand(rand_co * 1.5, seed, size, multiple));
 }
 
 
@@ -59,11 +57,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let circle_uv = vec2f(d, angle);
 
     // two types of noise values
-    let n = fbm(circle_uv * u_params.size - globals.time * u_params.time_speed, u_params.octaves, u_params.seed);
-    var nc = circle(circle_uv * u_params.scale - globals.time * u_params.time_speed + n, u_params.circle_amount, u_params.circle_scale, u_params.seed, u_params.size);
+    let n = tiled_fbm(circle_uv * u_params.size - globals.time * u_params.time_speed, u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
+    var nc = circle(circle_uv * u_params.scale - globals.time * u_params.time_speed + n, u_params.circle_amount, u_params.circle_scale, u_params.seed, u_params.size, MULTIPLE);
 
     nc *= 1.5;
-    let n2 = fbm(circle_uv * u_params.size - globals.time - vec2f(100.), u_params.octaves, u_params.seed);
+    let n2 = tiled_fbm(circle_uv * u_params.size - globals.time - vec2f(100.), u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
     nc -= n2 * 0.1;
 
     // our alpha, default 0

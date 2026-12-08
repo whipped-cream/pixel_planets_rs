@@ -126,7 +126,7 @@ struct BlackHoleHandles {
 }
 
 fn on_black_hole_added(
-    trigger: On<Add, BlackHoleParams>,
+    trigger: On<Add<BlackHoleParams>>,
     query: Query<&BlackHoleParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut shadow_materials: ResMut<Assets<Shadow>>,
@@ -137,8 +137,9 @@ fn on_black_hole_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let shadow_mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
-    let accretion_disk_mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0 * params.accretion_disk_size_multiplier)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let shadow_mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
+    let accretion_disk_mesh = Mesh2d(meshes.add(Rectangle::new(pixels * params.accretion_disk_size_multiplier, pixels * params.accretion_disk_size_multiplier)));
     let shadow = MeshMaterial2d(shadow_materials.add(Shadow::from(params)));
     let accretion_disk = MeshMaterial2d(accretion_disk_materials.add(AccretionDisk::from(params)));
 
@@ -191,7 +192,7 @@ struct ShadowUniform {
     light_width: f32,
 }
 impl Material2d for Shadow {
-    fn fragment_shader() -> ShaderRef { "shaders/blackhole/shadow.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/blackhole/shadow.wesl".into() }
 }
 impl From<&BlackHoleParams> for Shadow {
     fn from(value: &BlackHoleParams) -> Self {
@@ -227,7 +228,7 @@ struct AccretionDiskUniform {
     octaves: u32,
 }
 impl Material2d for AccretionDisk {
-    fn fragment_shader() -> ShaderRef { "shaders/blackhole/accretiondisk.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/blackhole/accretiondisk.wesl".into() }
 }
 impl From<&BlackHoleParams> for AccretionDisk {
     fn from(value: &BlackHoleParams) -> Self {

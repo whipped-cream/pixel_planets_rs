@@ -1,8 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{tiled_rand, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise, cloud_alpha, mod_floor_vec2, mod_floor_f32}
+import super::super::planet_common::{tiled_rand, rotate, pixelize, mod_floor_vec2, mod_floor_f32};
 
+const MULTIPLE = 1.;
 
 struct Params {
     pixels: f32,
@@ -17,7 +18,7 @@ struct Params {
 }
 
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 
@@ -32,10 +33,10 @@ fn circle(uv: vec2<f32>, circle_amount: f32, circle_size: f32, seed: f32, size: 
     let rand_co = floor(circle_uv * circle_amount) / circle_amount;
     circle_uv = mod_floor_vec2(uv, invert) * circle_amount;
 
-    var r = tiled_rand(rand_co, seed, size, 1.);
+    var r = tiled_rand(rand_co, seed, size, MULTIPLE);
     r = clamp(r, invert, 1. - invert);
     let circle = distance(circle_uv, vec2f(r));
-    return smoothstep(circle, circle + 0.5, invert * circle_size * tiled_rand(rand_co * 1.5, seed, size, 1.));
+    return smoothstep(circle, circle + 0.5, invert * circle_size * tiled_rand(rand_co * 1.5, seed, size, MULTIPLE));
 }
 
 

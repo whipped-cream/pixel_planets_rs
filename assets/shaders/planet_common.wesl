@@ -1,57 +1,54 @@
-virtual fn rand(coord: vec2<f32>, seed: f32) -> f32 {
-    // Using a virtual function here allows shaders to decide whether they want to tile or not by only overriding one function
-    // Do NOT put this comment above this function: See https://github.com/bevyengine/naga_oil/issues/105
-    return base_rand(coord, seed);
-}
-
-fn tiled_rand(coord: vec2<f32>, seed: f32, size: f32, multiple: f32) -> f32 {
-    // land has to be tiled (or the contintents on this planet have to be changing very fast)
-    // tiling only works for integer values, thus the rounding
-    // it would probably be better to only allow integer sizes
-    // multiply by vec2(2,1) to simulate planet having another side
-    let resized = mod_floor_vec2_2(coord, (vec2f(multiple, 1.) * round(size)));
-    return base_rand(resized, seed);
-}
-
 fn base_rand(coord: vec2<f32>, seed: f32) -> f32 {
     return fract(sin(dot(coord.xy, vec2f(12.9898,78.233))) * 15.5453 * seed);
 }
 
-//fn tiled_noise(coord: vec2<f32>, seed: f32, size: f32, multiple: f32) -> f32 {
-//    let i = floor(coord);
-//    let f = fract(coord);
-//
-//    let a = tiled_rand(i, seed, size, multiple);
-//    let b = tiled_rand(i + vec2f(1., 0.), seed, size, multiple);
-//    let c = tiled_rand(i + vec2f(0., 1.), seed, size, multiple);
-//    let d = tiled_rand(i + vec2f(1., 1.), seed, size, multiple);
-//
-//    let cubic = f * f * (3. - 2. * f);
-//
-//    return mix(a, b, cubic.x) + (c - a) * cubic.y * (1. - cubic.x) + (d - b) * cubic.x * cubic.y;
-//}
-//
-//fn tiled_fbm(coord: vec2<f32>, octaves: u32, seed: f32, size: f32, multiple: f32) -> f32 {
-//    var value = 0.;
-//    var scale = 0.5;
-//    var freq = 1.;
-//
-//    for (var i: u32 = 0u; i < octaves; i++) {
-//        value += tiled_noise(coord * freq, seed, size, multiple) * scale;
-//        freq *= 2.;
-//        scale *= 0.5;
-//    }
-//    return value;
-//}
+fn tiled_rand(coord: vec2<f32>, seed: f32, size: f32, multiple: f32) -> f32 {
+    // land has to be tiled (or the continents on this planet have to be changing very fast)
+    // tiling only works for integer values, thus the rounding
+    // it would probably be better to only allow integer sizes
+    // multiply by vec2(2,1) to simulate planet having another side
+    // Fix for visible seam due to floating point modulo
+    let period = max(vec2<i32>(vec2f(multiple, 1.0) * round(size)), vec2<i32>(1));
+    let ic = vec2<i32>(round(coord));
+    let wrapped = ((ic % period) + period) % period;
+    return base_rand(vec2f(wrapped), seed);
+}
+
+fn tiled_noise(coord: vec2<f32>, seed: f32, size: f32, multiple: f32) -> f32 {
+    let i = floor(coord);
+    let f = fract(coord);
+
+    let a = tiled_rand(i, seed, size, multiple);
+    let b = tiled_rand(i + vec2f(1.0, 0.0), seed, size, multiple);
+    let c = tiled_rand(i + vec2f(0.0, 1.0), seed, size, multiple);
+    let d = tiled_rand(i + vec2f(1.0, 1.0), seed, size, multiple);
+
+    let cubic = f * f * (3.0 - 2.0 * f);
+
+    return mix(a, b, cubic.x) + (c - a) * cubic.y * (1.0 - cubic.x) + (d - b) * cubic.x * cubic.y;
+}
+
+fn tiled_fbm(coord: vec2<f32>, octaves: u32, seed: f32, size: f32, multiple: f32) -> f32 {
+    var value = 0.0;
+    var scale = 0.5;
+    var freq = 1.0;
+
+    for (var i: u32 = 0u; i < octaves; i++) {
+        value += tiled_noise(coord * freq, seed, size, multiple) * scale;
+        freq *= 2.0;
+        scale *= 0.5;
+    }
+    return value;
+}
 
 fn noise(coord: vec2<f32>, seed: f32) -> f32 {
     let i = floor(coord);
     let f = fract(coord);
 
-    let a = rand(i, seed);
-    let b = rand(i + vec2f(1., 0.), seed);
-    let c = rand(i + vec2f(0., 1.), seed);
-    let d = rand(i + vec2f(1., 1.), seed);
+    let a = base_rand(i, seed);
+    let b = base_rand(i + vec2f(1., 0.), seed);
+    let c = base_rand(i + vec2f(0., 1.), seed);
+    let d = base_rand(i + vec2f(1., 1.), seed);
 
     let cubic = f * f * (3. - 2. * f);
 
@@ -94,7 +91,8 @@ fn dither(uv_pixel: vec2<f32>, uv_real: vec2<f32>, pixels: f32) -> bool {
 fn pixelize(uv_real: vec2<f32>, pixels: f32) -> vec2<f32> {
     // If we are rendering to a sphere, we can get nice round borders by rendering as if the mesh was slightly larger
     // This is done at minimal cost as we are rendering to a circle mesh
-    return floor((uv_real + 0.03) * pixels) * 0.97 / pixels;
+    //return floor((uv_real + 0.03) * pixels) * 0.97 / pixels;
+    return floor(uv_real * pixels) / pixels;
 }
 
 fn compute_circle_mask(pixel_uv: vec2<f32>) -> f32 {
@@ -104,11 +102,21 @@ fn compute_circle_mask(pixel_uv: vec2<f32>) -> f32 {
 
 // by Leukbaars from https://www.shadertoy.com/view/4tK3zR
 // TODO: This is licensed under CC-BY-SA 3.0 originally. Should probably publish this bit under CC-BY-SA
-fn circle_noise(uv: vec2<f32>, seed: f32) -> f32 { // TODO: Whether or not this should be tiled
+fn circle_noise(uv: vec2<f32>, seed: f32) -> f32 {
     var uv_mut = uv;
     uv_mut.x += floor(uv_mut.y) * 0.31;
     let f = fract(uv_mut);
-    let h = rand(floor(uv_mut), seed);
+    let h = base_rand(floor(uv_mut), seed);
+    let m = length(f - 0.25 - (h / 2.));
+    let r = h * 0.25;
+    return smoothstep(0.0, r, m * 0.75);
+}
+
+fn tiled_circle_noise(uv: vec2<f32>, seed: f32, size: f32, multiple: f32) -> f32 {
+    var uv_mut = uv;
+    uv_mut.x += floor(uv_mut.y) * 0.31;
+    let f = fract(uv_mut);
+    let h = tiled_rand(floor(uv_mut), seed, size, multiple);
     let m = length(f - 0.25 - (h / 2.));
     let r = h * 0.25;
     return smoothstep(0.0, r, m * 0.75);

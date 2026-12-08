@@ -1,11 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, tiled_rand, fbm, spherify, rotate, dither, pixelize, compute_circle_mask, circle_noise, cloud_alpha}
+import super::super::planet_common::{tiled_fbm, spherify, rotate, pixelize, compute_circle_mask};
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.0;
 
 struct Params {
     pixels: f32,
@@ -22,7 +20,7 @@ struct Params {
 }
 
 // Uniforms
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 @fragment
@@ -36,8 +34,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var sphere_uv = spherify(rotated_uv);
 
     // some scrolling noise for landmasses
-    let fbm1 = fbm(sphere_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0.), u_params.octaves, u_params.seed);
-    let river_fbm = fbm(sphere_uv + fbm1 * 2.5, u_params.octaves, u_params.seed);
+    let fbm1 = tiled_fbm(sphere_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0.), u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
+    let river_fbm = tiled_fbm(sphere_uv + fbm1 * 2.5, u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
 
     // increase contrast on d_light
     var d_light = distance(pixel_uv, u_params.light_origin);

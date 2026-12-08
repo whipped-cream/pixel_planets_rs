@@ -164,7 +164,7 @@ struct RiversHandles {
 
 // I hate observer patterns so much, but they are so useful
 fn on_terran_added(
-    trigger: On<Add, TerranParams>,
+    trigger: On<Add<TerranParams>>,
     query: Query<&TerranParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut land_materials: ResMut<Assets<Land>>,
@@ -175,8 +175,8 @@ fn on_terran_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    // TODO: Can we do this without manually maintaining meshes
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let land = MeshMaterial2d(land_materials.add(Land::from(params)));
     let cloud = MeshMaterial2d(cloud_materials.add(Clouds::from(params)));
 
@@ -239,7 +239,7 @@ struct LandUniform {
 }
 impl Material2d for Land {
     fn fragment_shader() -> ShaderRef {
-        "shaders/rivers/rivers.wgsl".into()
+        "shaders/rivers/rivers.wesl".into()
     }
 }
 impl From<&TerranParams> for Land {

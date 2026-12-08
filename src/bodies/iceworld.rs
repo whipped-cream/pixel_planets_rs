@@ -192,7 +192,7 @@ struct IceWorldHandles {
 }
 
 fn on_ice_world_added(
-    trigger: On<Add, IceWorldParams>,
+    trigger: On<Add<IceWorldParams>>,
     query: Query<&IceWorldParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut land_materials: ResMut<Assets<PlanetUnder>>,
@@ -204,7 +204,8 @@ fn on_ice_world_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let land = MeshMaterial2d(land_materials.add(PlanetUnder::from(params)));
     let lakes = MeshMaterial2d(lake_materials.add(Lakes::from(params)));
     let clouds = MeshMaterial2d(cloud_materials.add(Clouds::from(params)));
@@ -295,7 +296,7 @@ struct LakesUniform {
     octaves: u32,
 }
 impl Material2d for Lakes {
-    fn fragment_shader() -> ShaderRef { "shaders/iceworld/lakes.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/iceworld/lakes.wesl".into() }
 }
 impl From<&IceWorldParams> for Lakes {
     fn from(value: &IceWorldParams) -> Self {

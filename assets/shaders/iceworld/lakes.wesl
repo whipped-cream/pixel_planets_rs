@@ -1,11 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{rand, tiled_rand, spherify, rotate, dither, pixelize, fbm, compute_circle_mask, circle_noise, posterize}
+import super::super::planet_common::{spherify, rotate, pixelize, tiled_fbm};
 
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.0;
 
 struct Params {
     lake_cutoff: f32,
@@ -21,7 +19,7 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
@@ -33,7 +31,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let sphere_uv = spherify(rotated_uv);
 
-    let lake = fbm(sphere_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0.0), u_params.octaves, u_params.seed);
+    let lake = tiled_fbm(sphere_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0.0), u_params.octaves, u_params.seed, u_params.size, MULTIPLE);
 
     var d_light = distance(pixel_uv, u_params.light_origin);
     d_light = pow(d_light, 2.0) * 0.4;

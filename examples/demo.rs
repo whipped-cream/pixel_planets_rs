@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass};
+use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
 use bevy_rand::prelude::*;
 use rand::Rng;
 use pixel_planets_rs::{bodies::BodyType, PixelPlanetsPlugin};
@@ -116,7 +116,7 @@ fn ui(
     let ctx = contexts.ctx_mut()?;
     let mut viewport_ui = egui::Ui::new(
         ctx.clone(),
-        "viewport".into(),
+        egui::Id::new("viewport"),
         egui::UiBuilder::new()
             .layer_id(egui::LayerId::background())
             .max_rect(ctx.viewport_rect()),

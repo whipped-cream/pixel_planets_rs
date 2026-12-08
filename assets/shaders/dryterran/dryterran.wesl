@@ -1,12 +1,9 @@
-#import bevy_sprite::mesh2d_view_bindings::globals
-#import bevy_sprite::mesh2d_vertex_output::VertexOutput
+import bevy_sprite_render::mesh2d::view_bindings::globals;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-#import "shaders/planet_common.wgsl"::{pixelize, rand, tiled_rand, spherify, fbm, rotate, dither, posterize, compute_circle_mask}
+import super::super::planet_common::{pixelize, spherify, tiled_fbm, rotate, dither, posterize, compute_circle_mask};
 
-
-override fn "shaders/planet_common.wgsl"::rand(coord: vec2<f32>, seed: f32) -> f32 {
-    return tiled_rand(coord, seed, u_params.size, 2.);
-}
+const MULTIPLE = 2.;
 
 struct Params {
     pixels: f32,
@@ -24,11 +21,13 @@ struct Params {
     octaves: u32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> u_params: Params;
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    let size = round(u_params.size);
+
     // pixelize uv
     let pixel_uv = pixelize(in.uv, u_params.pixels);
 
@@ -48,15 +47,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let rotated_uv = rotate(sphere_uv, u_params.rotation);
 
     // noise
-    let fbm_val = fbm(rotated_uv * u_params.size + vec2f(globals.time * u_params.time_speed, 0), u_params.octaves, u_params.seed);
+    let fbm_val = tiled_fbm(rotated_uv * size + vec2f(globals.time * u_params.time_speed, 0), u_params.octaves, u_params.seed, size, MULTIPLE);
 
     // remap light
     var light_distance_remapped = smoothstep(-0.3, 1.2, light_distance);
-    if (light_distance_remapped < u_params.light_border_1) {
-        light_distance_remapped *= 0.9;
-    } else if (light_distance_remapped < u_params.light_border_2) {
-        light_distance_remapped *= 0.9 * 0.9;
-    }
+    let band1 = smoothstep(u_params.light_border_1 - 0.05, u_params.light_border_1 + 0.05, light_distance_remapped);
+    let band2 = smoothstep(u_params.light_border_2 - 0.05, u_params.light_border_2 + 0.05, light_distance_remapped);
+    light_distance_remapped *= mix(0.81, mix(0.9, 1.0, band2), band1);
 
     // Change magic numbers for different light strengths
     var light_strength = light_distance_remapped * pow(fbm_val, 0.8) * 3.5;

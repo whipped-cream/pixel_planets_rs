@@ -183,7 +183,7 @@ struct LavaWorldHandles {
 }
 
 fn on_lava_world_added(
-    trigger: On<Add, LavaWorldParams>,
+    trigger: On<Add<LavaWorldParams>>,
     query: Query<&LavaWorldParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut surface_materials: ResMut<Assets<Surface>>,
@@ -195,7 +195,8 @@ fn on_lava_world_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let surface = MeshMaterial2d(surface_materials.add(Surface::from(params)));
     let craters = MeshMaterial2d(craters_materials.add(Craters::from(params)));
     let lava_rivers = MeshMaterial2d(lava_rivers_materials.add(LavaRivers::from(params)));
@@ -304,7 +305,7 @@ pub(crate) struct LavaRivers {
     params: RiversUniform
 }
 impl Material2d for LavaRivers {
-    fn fragment_shader() -> ShaderRef { "shaders/lavaworld/rivers.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/lavaworld/rivers.wesl".into() }
 }
 impl From<&LavaWorldParams> for LavaRivers {
     fn from(value: &LavaWorldParams) -> Self {

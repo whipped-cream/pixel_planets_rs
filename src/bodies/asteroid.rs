@@ -78,7 +78,7 @@ impl Random for AsteroidParams {
 // }
 
 fn on_asteroid_added(
-    trigger: On<Add, AsteroidParams>,
+    trigger: On<Add<AsteroidParams>>,
     query: Query<&AsteroidParams>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<Asteroid>>,
@@ -88,8 +88,8 @@ fn on_asteroid_added(
 
     let params = query.get(trigger.entity).unwrap();
 
-    // TODO: Can we do this without manually maintaining meshes
-    let mesh = Mesh2d(meshes.add(Circle::new(params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels) / 2.0)));
+    let pixels = params.common_params.mesh_diameter.unwrap_or(params.common_params.pixels);
+    let mesh = Mesh2d(meshes.add(Rectangle::new(pixels, pixels)));
     let asteroid = MeshMaterial2d(materials.add(Asteroid::from(params)));
 
     #[cfg(feature = "dynamic")]
@@ -138,7 +138,7 @@ struct Asteroid {
     params: AsteroidUniform
 }
 impl Material2d for Asteroid {
-    fn fragment_shader() -> ShaderRef { "shaders/asteroid/asteroid.wgsl".into() }
+    fn fragment_shader() -> ShaderRef { "shaders/asteroid/asteroid.wesl".into() }
 }
 impl From<&AsteroidParams> for Asteroid {
     fn from(value: &AsteroidParams) -> Self {
