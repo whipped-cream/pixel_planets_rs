@@ -20,7 +20,7 @@ struct Params {
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> u_params: Params;
 
 
-fn crater(uv: vec2<f32>, seed: f32, size: f32, time: f32, time_speed: f32, size: f32, multiple: f32) -> f32 {
+fn crater(uv: vec2<f32>, seed: f32, size: f32, time: f32, time_speed: f32, multiple: f32) -> f32 {
     var c = 1.0;
     for (var i: u32 = 0; i < 2; i++) {
         c *= tiled_circle_noise((uv * size) + f32(i) + 11. + vec2f(time * time_speed * 0.5, 0.0), seed, size, multiple);
