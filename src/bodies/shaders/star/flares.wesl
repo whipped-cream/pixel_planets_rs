@@ -1,7 +1,7 @@
 import bevy_sprite_render::mesh2d::view_bindings::globals;
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-import super::super::planet_common::{tiled_rand, tiled_fbm, rotate, dither, mod_floor_f32, mod_floor_vec2};
+import super::super::planet_common::{tiled_rand, tiled_fbm, rotate, dither, pixelize, mod_floor_f32, mod_floor_vec2};
 
 const MULTIPLE = 1.0;
 

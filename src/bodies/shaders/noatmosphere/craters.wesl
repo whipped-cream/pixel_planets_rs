@@ -41,8 +41,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let sphere_uv = spherify(rotated_uv);
 
-    let c1 = crater(sphere_uv, u_params.seed, u_params.size, globals.time, u_params.time_speed, u_params.size, MULTIPLE);
-    let c2 = crater(sphere_uv + (u_params.light_origin - 0.5) * 0.03, u_params.seed, u_params.size, globals.time, u_params.time_speed, u_params.size, MULTIPLE);
+    let c1 = crater(sphere_uv, u_params.seed, u_params.size, globals.time, u_params.time_speed, MULTIPLE);
+    let c2 = crater(sphere_uv + (u_params.light_origin - 0.5) * 0.03, u_params.seed, u_params.size, globals.time, u_params.time_speed, MULTIPLE);
     let crater_mask = step(0.5, c1);
 
     // now we can assign colors based on distance to light origin
